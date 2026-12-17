@@ -1,7 +1,41 @@
 package main
 
-import "fmt"
+import (
+	"log"
+
+	"github.com/dostqa/s3lite/internal/models"
+	"github.com/dostqa/s3lite/internal/storage"
+	"github.com/dostqa/s3lite/internal/transport/handlers"
+	"github.com/dostqa/s3lite/internal/transport/middleware"
+	"github.com/dostqa/s3lite/internal/transport/server"
+)
 
 func main() {
-	fmt.Println("Hello World!")
+	str := storage.New()
+	str.PutObject("my-bucket", "example.txt", models.NewObject(
+		[]byte("some text"),
+		"text/plain; charset=utf-8",
+	))
+
+	obj, err := str.GetObject("my-bucket", "example.txt")
+	if err != nil {
+		log.Printf("failed to get object: %s\n", err)
+	}
+
+	log.Printf("data: %s\n", string(obj.Data))
+
+	svr := server.New("localhost:8080")
+	svr.HandleFuncs(server.HandlerFunc{
+		Pattern: "GET /{bucket}/{key...}",
+		Handler: handlers.GetObject(str),
+	})
+
+	svr.Use(middleware.RequestID)
+
+	log.Println("Listening on :8080")
+
+	err = svr.Run()
+	if err != nil {
+		log.Fatal(err)
+	}
 }
