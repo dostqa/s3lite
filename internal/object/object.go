@@ -1,11 +1,11 @@
-package models
+package object
 
 import (
 	"crypto/md5"
 	"time"
 )
 
-func NewObject(
+func New(
 	data []byte,
 	contentType string,
 ) *Object {

@@ -3,7 +3,8 @@ package main
 import (
 	"log"
 
-	"github.com/dostqa/s3lite/internal/models"
+	"github.com/dostqa/s3lite/internal/credentials"
+	"github.com/dostqa/s3lite/internal/object"
 	"github.com/dostqa/s3lite/internal/storage"
 	"github.com/dostqa/s3lite/internal/transport/handlers"
 	"github.com/dostqa/s3lite/internal/transport/middleware"
@@ -12,7 +13,7 @@ import (
 
 func main() {
 	str := storage.New()
-	str.PutObject("my-bucket", "example.txt", models.NewObject(
+	str.PutObject("my-bucket", "example.txt", object.New(
 		[]byte("some text"),
 		"text/plain; charset=utf-8",
 	))
@@ -21,6 +22,8 @@ func main() {
 	if err != nil {
 		log.Printf("failed to get object: %s\n", err)
 	}
+
+	keyMgr := credentials.NewKeyManager()
 
 	log.Printf("data: %s\n", string(obj.Data))
 
@@ -31,7 +34,7 @@ func main() {
 	})
 
 	svr.Use(middleware.RequestID)
-	svr.Use(middleware.AWSSigV4Verification)
+	svr.Use(middleware.Authenticate(keyMgr))
 
 	log.Println("Listening on :8080")
 

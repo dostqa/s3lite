@@ -1,12 +1,12 @@
 package storage
 
 import (
-	"github.com/dostqa/s3lite/internal/errs"
-	"github.com/dostqa/s3lite/internal/models"
+	"github.com/dostqa/s3lite/errs"
+	"github.com/dostqa/s3lite/internal/object"
 )
 
 func New() *Storage {
-	objects := make(map[string]*models.Object)
+	objects := make(map[string]*object.Object)
 
 	return &Storage{
 		objects: objects,
@@ -14,10 +14,10 @@ func New() *Storage {
 }
 
 type Storage struct {
-	objects map[string]*models.Object
+	objects map[string]*object.Object
 }
 
-func (s *Storage) GetObject(bucket string, key string) (*models.Object, error) {
+func (s *Storage) GetObject(bucket string, key string) (*object.Object, error) {
 	if obj, ok := s.objects[bucket+"/"+key]; ok {
 		return obj, nil
 	}
@@ -25,7 +25,7 @@ func (s *Storage) GetObject(bucket string, key string) (*models.Object, error) {
 	return nil, errs.ErrNotFound
 }
 
-func (s *Storage) PutObject(bucket string, key string, obj *models.Object) error {
+func (s *Storage) PutObject(bucket string, key string, obj *object.Object) error {
 	s.objects[bucket+"/"+key] = obj
 
 	return nil
