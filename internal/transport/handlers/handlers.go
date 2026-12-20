@@ -52,3 +52,22 @@ func LastModified(o *models.Object) string {
 func ETag(o *models.Object) string {
 	return hex.EncodeToString(o.Hash[:])
 }
+
+// func GenerateAccessKeyID() (string, error) {
+// 	const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+// 	const prefix = "S3LT"
+// 	const length = 16
+
+// 	result := make([]byte, length)
+
+// 	for i := range result {
+// 		n, err := rand.Int(rand.Reader, big.NewInt(int64(len(alphabet))))
+// 		if err != nil {
+// 			return "", err
+// 		}
+
+// 		result[i] = alphabet[n.Int64()]
+// 	}
+
+// 	return prefix + string(result), nil
+// }

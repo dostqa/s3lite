@@ -31,6 +31,7 @@ func main() {
 	})
 
 	svr.Use(middleware.RequestID)
+	svr.Use(middleware.AWSSigV4Verification)
 
 	log.Println("Listening on :8080")
 
