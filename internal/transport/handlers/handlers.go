@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/dostqa/s3lite/internal/errs"
-	"github.com/dostqa/s3lite/internal/models"
+	"github.com/dostqa/s3lite/errs"
+	"github.com/dostqa/s3lite/internal/object"
 )
 
 type storage interface {
-	GetObject(bucket string, key string) (*models.Object, error)
+	GetObject(bucket string, key string) (*object.Object, error)
 }
 
 func GetObject(s storage) func(http.ResponseWriter, *http.Request) {
@@ -41,14 +41,14 @@ func GetObject(s storage) func(http.ResponseWriter, *http.Request) {
 	}
 }
 
-func ContentLength(o *models.Object) string {
+func ContentLength(o *object.Object) string {
 	return strconv.FormatInt(o.ContentLength, 10)
 }
 
-func LastModified(o *models.Object) string {
+func LastModified(o *object.Object) string {
 	return o.LastModified.Format(http.TimeFormat)
 }
 
-func ETag(o *models.Object) string {
+func ETag(o *object.Object) string {
 	return hex.EncodeToString(o.Hash[:])
 }

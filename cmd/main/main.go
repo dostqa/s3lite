@@ -3,16 +3,17 @@ package main
 import (
 	"log"
 
-	"github.com/dostqa/s3lite/internal/models"
+	"github.com/dostqa/s3lite/internal/object"
 	"github.com/dostqa/s3lite/internal/storage"
 	"github.com/dostqa/s3lite/internal/transport/handlers"
 	"github.com/dostqa/s3lite/internal/transport/middleware"
 	"github.com/dostqa/s3lite/internal/transport/server"
+	"github.com/dostqa/s3lite/sigv4"
 )
 
 func main() {
 	str := storage.New()
-	str.PutObject("my-bucket", "example.txt", models.NewObject(
+	str.PutObject("my-bucket", "example.txt", object.New(
 		[]byte("some text"),
 		"text/plain; charset=utf-8",
 	))
@@ -31,6 +32,7 @@ func main() {
 	})
 
 	svr.Use(middleware.RequestID)
+	svr.Use(middleware.Authenticate(sigv4.NewVerifier(func(_ string) (string, bool) { return "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY", true })))
 
 	log.Println("Listening on :8080")
 
