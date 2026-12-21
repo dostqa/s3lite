@@ -1,18 +1,15 @@
 package middleware
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 
-	"github.com/dostqa/s3lite/awssigv4"
 	"github.com/dostqa/s3lite/errs"
+	"github.com/dostqa/s3lite/sigv4"
 )
 
-type keyProvider interface {
-	GetKeyByID(id string) (string, error)
-}
-
-func Authenticate(keyProvider keyProvider) func(next http.Handler) http.Handler {
+func Authenticate(v *sigv4.Verifier) func(next http.Handler) http.Handler {
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -23,8 +20,9 @@ func Authenticate(keyProvider keyProvider) func(next http.Handler) http.Handler 
 			}
 
 			switch alg {
-			case awssigv4.AWS4HMACSHA256:
-				if err := awssigv4.VerifyRequest(r, keyProvider); err != nil {
+			case sigv4.AWS4HMACSHA256:
+				if _, err := v.Verify(r); err != nil {
+					fmt.Println(err)
 					w.WriteHeader(httpStatus(err))
 					return
 				}

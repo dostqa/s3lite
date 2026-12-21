@@ -3,12 +3,12 @@ package main
 import (
 	"log"
 
-	"github.com/dostqa/s3lite/internal/credentials"
 	"github.com/dostqa/s3lite/internal/object"
 	"github.com/dostqa/s3lite/internal/storage"
 	"github.com/dostqa/s3lite/internal/transport/handlers"
 	"github.com/dostqa/s3lite/internal/transport/middleware"
 	"github.com/dostqa/s3lite/internal/transport/server"
+	"github.com/dostqa/s3lite/sigv4"
 )
 
 func main() {
@@ -23,8 +23,6 @@ func main() {
 		log.Printf("failed to get object: %s\n", err)
 	}
 
-	keyMgr := credentials.NewKeyManager()
-
 	log.Printf("data: %s\n", string(obj.Data))
 
 	svr := server.New("localhost:8080")
@@ -34,7 +32,7 @@ func main() {
 	})
 
 	svr.Use(middleware.RequestID)
-	svr.Use(middleware.Authenticate(keyMgr))
+	svr.Use(middleware.Authenticate(sigv4.NewVerifier(func(_ string) (string, bool) { return "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY", true })))
 
 	log.Println("Listening on :8080")
 
